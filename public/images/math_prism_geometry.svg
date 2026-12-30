@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" width="520" height="340" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="520" height="340" fill="#FCFBF8" rx="10"/>
+
+  <!-- 坐标轴提示（淡虚线辅助方向，便于直观理解空间位置） -->
+  <!-- 底面顶点: C(210, 210), A(120, 272), B(385, 250), D为AB中点(252.5, 261) -->
+  <!-- 顶面顶点: C1(210, 72), A1(120, 134), B1(385, 112) -->
+
+  <!-- 截面 A1CD 淡色填充 -->
+  <polygon points="120,134 210,210 252.5,261" fill="#DBEAFE" fill-opacity="0.55" stroke="none"/>
+
+  <!-- 隐藏棱（虚线） -->
+  <g stroke="#64748B" stroke-width="1.8" stroke-dasharray="6,4" fill="none">
+    <line x1="210" y1="210" x2="210" y2="72"/>
+    <line x1="210" y1="210" x2="120" y2="272"/>
+    <line x1="210" y1="210" x2="385" y2="250"/>
+    <!-- 辅助线 CD 与 CA1 -->
+    <line x1="210" y1="210" x2="252.5" y2="261" stroke="#2563EB" stroke-width="2"/>
+    <line x1="210" y1="210" x2="120" y2="134" stroke="#2563EB" stroke-width="2"/>
+  </g>
+
+  <!-- 可见棱（实线） -->
+  <g stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round" fill="none">
+    <!-- 底面 AB -->
+    <line x1="120" y1="272" x2="385" y2="250"/>
+    <!-- 侧棱 AA1, BB1 -->
+    <line x1="120" y1="272" x2="120" y2="134"/>
+    <line x1="385" y1="250" x2="385" y2="112"/>
+    <!-- 顶面三角形 A1B1C1 -->
+    <polygon points="120,134 385,112 210,72"/>
+    <!-- 截面实线 A1D -->
+    <line x1="120" y1="134" x2="252.5" y2="261" stroke="#1D4ED8" stroke-width="2.2"/>
+  </g>
+
+  <!-- 顶点圆点 -->
+  <g fill="#1E293B">
+    <circle cx="210" cy="210" r="3.5"/>
+    <circle cx="120" cy="272" r="3.5"/>
+    <circle cx="385" cy="250" r="3.5"/>
+    <circle cx="210" cy="72" r="3.5"/>
+    <circle cx="120" cy="134" r="3.5"/>
+    <circle cx="385" cy="112" r="3.5"/>
+    <circle cx="252.5" cy="261" r="4" fill="#1D4ED8"/>
+  </g>
+
+  <!-- 顶点标签 -->
+  <text x="200" y="202" text-anchor="end" fill="#1E293B" font-size="16" font-weight="700">C</text>
+  <text x="106" y="282" text-anchor="end" fill="#1E293B" font-size="16" font-weight="700">A</text>
+  <text x="396" y="258" fill="#1E293B" font-size="16" font-weight="700">B</text>
+  <text x="256" y="283" text-anchor="middle" fill="#1D4ED8" font-size="16" font-weight="700">D</text>
+  <text x="210" y="59" text-anchor="middle" fill="#1E293B" font-size="16" font-weight="700">C₁</text>
+  <text x="104" y="138" text-anchor="end" fill="#1E293B" font-size="16" font-weight="700">A₁</text>
+  <text x="396" y="114" fill="#1E293B" font-size="16" font-weight="700">B₁</text>
+
+  <!-- 已知条件简注 -->
+  <text x="260" y="322" text-anchor="middle" fill="#64748B" font-size="12.5">直三棱柱 ABC-A₁B₁C₁（AC ⊥ BC，D 为 AB 中点）</text>
+</svg>

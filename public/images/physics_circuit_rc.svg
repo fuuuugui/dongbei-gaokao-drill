@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 340" width="580" height="340" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="580" height="340" fill="#FCFBF8" rx="10"/>
+
+  <!-- 主干路导线 -->
+  <g fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 左下电源到左上干路 -->
+    <polyline points="75,180 75,275 180,275"/>
+    <polyline points="204,275 505,275 505,180"/>
+    <!-- 干路左侧到 R1 和电流表 A -->
+    <polyline points="75,180 75,120 115,120"/>
+    <line x1="175" y1="120" x2="205" y2="120"/>
+    <line x1="245" y1="120" x2="280" y2="120"/>
+    <!-- 并联节点 M(280,120) 到 N(475,120) -->
+    <!-- 上支路: 电压表 V -->
+    <polyline points="280,120 280,46 358,46"/>
+    <polyline points="398,46 475,46 475,120"/>
+    <!-- 中支路: R2 -->
+    <line x1="280" y1="120" x2="342" y2="120"/>
+    <line x1="414" y1="120" x2="475" y2="120"/>
+    <!-- 下支路1: 滑动变阻器 R3 -->
+    <polyline points="280,120 280,185 332,185"/>
+    <line x1="414" y1="185" x2="475" y2="185"/>
+    <line x1="475" y1="120" x2="475" y2="238"/>
+    <!-- 滑片引线：滑片向右移动，接入左侧电阻丝长度增大 -->
+    <polyline points="376,160 376,150 475,150"/>
+    <!-- 下支路2: 电容器 C -->
+    <polyline points="280,185 280,238 368,238"/>
+    <polyline points="384,238 475,238"/>
+    <!-- 节点 N 接回右侧主线 -->
+    <line x1="475" y1="180" x2="505" y2="180"/>
+  </g>
+
+  <!-- 电源符号 E, r (底部中间) -->
+  <line x1="180" y1="255" x2="180" y2="295" stroke="#1E293B" stroke-width="2.2"/>
+  <line x1="192" y1="265" x2="192" y2="285" stroke="#1E293B" stroke-width="4"/>
+  <line x1="204" y1="255" x2="204" y2="295" stroke="#1E293B" stroke-width="2.2"/>
+  <text x="163" y="262" fill="#B91C1C" font-size="14" font-weight="700">+</text>
+  <text x="192" y="314" text-anchor="middle" fill="#1E293B" font-size="15" font-weight="600">E , r</text>
+
+  <!-- 干路定值电阻 R1 -->
+  <rect x="115" y="108" width="60" height="24" rx="2" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="145" y="99" text-anchor="middle" fill="#1E3A8A" font-size="15" font-weight="600">R₁</text>
+
+  <!-- 理想电流表 A -->
+  <circle cx="225" cy="120" r="19" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.2"/>
+  <text x="225" y="126" text-anchor="middle" fill="#0F766E" font-size="17" font-weight="700">A</text>
+
+  <!-- 理想电压表 V -->
+  <circle cx="378" cy="46" r="19" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.2"/>
+  <text x="378" y="52" text-anchor="middle" fill="#0F766E" font-size="17" font-weight="700">V</text>
+
+  <!-- 并联定值电阻 R2 -->
+  <rect x="342" y="108" width="72" height="24" rx="2" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="378" y="100" text-anchor="middle" fill="#1E3A8A" font-size="15" font-weight="600">R₂</text>
+
+  <!-- 滑动变阻器 R3 -->
+  <rect x="332" y="174" width="82" height="22" rx="2" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+  <!-- 滑片箭头 P -->
+  <line x1="376" y1="158" x2="376" y2="173" stroke="#B45309" stroke-width="2.2"/>
+  <polygon points="376,174 371,166 381,166" fill="#B45309"/>
+  <text x="364" y="156" text-anchor="end" fill="#92400E" font-size="14" font-weight="700">P</text>
+  <!-- 滑动方向虚线箭头（向右） -->
+  <line x1="386" y1="163" x2="416" y2="163" stroke="#B45309" stroke-width="1.6" stroke-dasharray="3,2"/>
+  <polygon points="419,163 412,159 412,167" fill="#B45309"/>
+  <text x="373" y="212" text-anchor="middle" fill="#92400E" font-size="14" font-weight="600">R₃（P右滑阻值增大）</text>
+
+  <!-- 平行板电容器 C -->
+  <line x1="368" y1="224" x2="368" y2="252" stroke="#1E293B" stroke-width="3"/>
+  <line x1="384" y1="224" x2="384" y2="252" stroke="#1E293B" stroke-width="3"/>
+  <text x="376" y="268" text-anchor="middle" fill="#1E293B" font-size="15" font-weight="600">C</text>
+
+  <!-- 电路节点实心圆 -->
+  <g fill="#1E293B">
+    <circle cx="280" cy="120" r="3.8"/>
+    <circle cx="475" cy="120" r="3.8"/>
+    <circle cx="280" cy="185" r="3.5"/>
+    <circle cx="475" cy="180" r="3.8"/>
+    <circle cx="475" cy="150" r="3.5"/>
+  </g>
+  <text x="268" y="112" text-anchor="end" fill="#64748B" font-size="13" font-weight="600">M</text>
+  <text x="488" y="112" fill="#64748B" font-size="13" font-weight="600">N</text>
+
+  <text x="290" y="332" text-anchor="middle" fill="#64748B" font-size="12">含容动态闭合电路示意图（电表均为理想电表）</text>
+</svg>

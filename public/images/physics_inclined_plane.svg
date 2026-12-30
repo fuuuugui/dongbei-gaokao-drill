@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320" width="560" height="320" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="560" height="320" fill="#FCFBF8" rx="10"/>
+  <!-- 地面基准线与阴影斜线 -->
+  <line x1="40" y1="270" x2="520" y2="270" stroke="#334155" stroke-width="2.2"/>
+  <g stroke="#94A3B8" stroke-width="1.3">
+    <line x1="55" y1="270" x2="45" y2="282"/>
+    <line x1="80" y1="270" x2="70" y2="282"/>
+    <line x1="105" y1="270" x2="95" y2="282"/>
+    <line x1="130" y1="270" x2="120" y2="282"/>
+    <line x1="155" y1="270" x2="145" y2="282"/>
+    <line x1="180" y1="270" x2="170" y2="282"/>
+    <line x1="205" y1="270" x2="195" y2="282"/>
+    <line x1="230" y1="270" x2="220" y2="282"/>
+    <line x1="255" y1="270" x2="245" y2="282"/>
+    <line x1="280" y1="270" x2="270" y2="282"/>
+    <line x1="305" y1="270" x2="295" y2="282"/>
+    <line x1="330" y1="270" x2="320" y2="282"/>
+    <line x1="355" y1="270" x2="345" y2="282"/>
+    <line x1="380" y1="270" x2="370" y2="282"/>
+    <line x1="405" y1="270" x2="395" y2="282"/>
+    <line x1="430" y1="270" x2="420" y2="282"/>
+    <line x1="455" y1="270" x2="445" y2="282"/>
+    <line x1="480" y1="270" x2="470" y2="282"/>
+    <line x1="505" y1="270" x2="495" y2="282"/>
+  </g>
+
+  <!-- 光滑固定斜面 (30度: 底边294, 高170 -> tan(30)=0.577) -->
+  <polygon points="86,270 380,270 380,100" fill="#EDF2F7" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- 直角符号 -->
+  <polyline points="366,270 366,256 380,256" fill="none" stroke="#64748B" stroke-width="1.4"/>
+  <!-- 倾角弧线与标注 -->
+  <path d="M 142,270 A 56,56 0 0,0 134.5,242" fill="none" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="150" y="259" fill="#0F766E" font-size="16" font-weight="600">θ = 30°</text>
+
+  <!-- 滑轮支架与光滑定滑轮 -->
+  <line x1="380" y1="100" x2="395" y2="85" stroke="#1E293B" stroke-width="2.5"/>
+  <circle cx="395" cy="85" r="16" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.2"/>
+  <circle cx="395" cy="85" r="3.5" fill="#1E293B"/>
+
+  <!-- 轻绳：沿斜面段与竖直段 -->
+  <!-- 斜面方向向量: dx=294, dy=-170, 长度339.6; 单位法向量(-0.5, -0.866) -->
+  <line x1="257" y1="152" x2="387" y2="71" stroke="#B45309" stroke-width="2.2"/>
+  <line x1="411" y1="85" x2="411" y2="178" stroke="#B45309" stroke-width="2.2"/>
+
+  <!-- 物块 A (位于斜面上，绕质心旋转 -30 度) -->
+  <g transform="translate(232, 166) rotate(-30)">
+    <rect x="-32" y="-22" width="64" height="40" rx="4" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.2"/>
+    <text x="0" y="4" text-anchor="middle" fill="#1E3A8A" font-size="18" font-weight="700">A</text>
+  </g>
+  <text x="172" y="128" fill="#1E3A8A" font-size="13.5" font-weight="600">m_A = 2 kg</text>
+
+  <!-- 物块 B (竖直悬挂) -->
+  <rect x="383" y="178" width="56" height="54" rx="4" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2"/>
+  <text x="411" y="211" text-anchor="middle" fill="#92400E" font-size="18" font-weight="700">B</text>
+  <text x="448" y="210" fill="#92400E" font-size="13.5" font-weight="600">m_B = 3 kg</text>
+
+  <!-- 图注 -->
+  <text x="280" y="306" text-anchor="middle" fill="#64748B" font-size="12.5">光滑斜面连接体示意图（点击可放大查看细节）</text>
+</svg>

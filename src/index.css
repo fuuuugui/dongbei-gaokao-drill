@@ -1,0 +1,179 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==================== 三套护眼主题 CSS 变量 ==================== */
+:root,
+[data-theme='warm'] {
+  --bg-page: #f5f0e4;
+  --bg-surface: #fcf9f2;
+  --bg-subtle: #ede5d4;
+  --bg-elevated: #fffdf8;
+  --border-color: #e2d7c3;
+  --border-strong: #cebfa5;
+  --text-primary: #2f2a24;
+  --text-secondary: #62584b;
+  --text-muted: #8c7f6e;
+  --accent-math: #2f6f6d;
+  --accent-math-soft: #e3f0ee;
+  --accent-physics: #b45f2b;
+  --accent-physics-soft: #f7e9dc;
+  --accent-hint-bg: #fbf4df;
+  --accent-hint-border: #e5cd8f;
+  --accent-hint-text: #7a5915;
+  --accent-solution-bg: #eef4f0;
+  --accent-solution-border: #bfd7c8;
+  --accent-solution-text: #22543d;
+  --status-mastered: #2f7d57;
+  --status-mastered-bg: #e4f3ea;
+  --status-fuzzy: #b7791f;
+  --status-fuzzy-bg: #fbf1db;
+  --status-unknown: #be4b49;
+  --status-unknown-bg: #fbe7e6;
+  --figure-bg: #fcfbf8;
+  --figure-filter: none;
+  --shadow-card: 0 6px 24px -8px rgba(72, 56, 32, 0.08), 0 1px 3px rgba(72, 56, 32, 0.05);
+}
+
+[data-theme='light'] {
+  --bg-page: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #edf1f6;
+  --bg-elevated: #ffffff;
+  --border-color: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #7c8b9e;
+  --accent-math: #2563eb;
+  --accent-math-soft: #eff6ff;
+  --accent-physics: #c2591a;
+  --accent-physics-soft: #fff4eb;
+  --accent-hint-bg: #fefce8;
+  --accent-hint-border: #facc15;
+  --accent-hint-text: #854d0e;
+  --accent-solution-bg: #f0fdf4;
+  --accent-solution-border: #bbf7d0;
+  --accent-solution-text: #166534;
+  --status-mastered: #15803d;
+  --status-mastered-bg: #dcfce7;
+  --status-fuzzy: #b45309;
+  --status-fuzzy-bg: #fef3c7;
+  --status-unknown: #c53030;
+  --status-unknown-bg: #fee2e2;
+  --figure-bg: #ffffff;
+  --figure-filter: none;
+  --shadow-card: 0 6px 24px -8px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme='dark'] {
+  --bg-page: #131720;
+  --bg-surface: #1b212e;
+  --bg-subtle: #232b3b;
+  --bg-elevated: #202736;
+  --border-color: #2d374b;
+  --border-strong: #3e4c66;
+  --text-primary: #e2e8f0;
+  --text-secondary: #a6b4c8;
+  --text-muted: #76859b;
+  --accent-math: #5cb8b2;
+  --accent-math-soft: #1b3336;
+  --accent-physics: #e59866;
+  --accent-physics-soft: #36271e;
+  --accent-hint-bg: #2a2519;
+  --accent-hint-border: #594b26;
+  --accent-hint-text: #eac87a;
+  --accent-solution-bg: #182923;
+  --accent-solution-border: #2a4d3e;
+  --accent-solution-text: #8bd5b0;
+  --status-mastered: #5bc48e;
+  --status-mastered-bg: #183226;
+  --status-fuzzy: #eab95d;
+  --status-fuzzy-bg: #332917;
+  --status-unknown: #ec7d7a;
+  --status-unknown-bg: #361e20;
+  --figure-bg: #f4f1ea;
+  --figure-filter: brightness(0.93) contrast(1.02);
+  --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* ==================== 基础排版 ==================== */
+html,
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+/* ==================== KaTeX 护眼排版调优 ==================== */
+.katex {
+  font-size: 1.06em;
+  color: inherit;
+}
+
+.katex-display {
+  margin: 0.9em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35em 0.25em;
+}
+
+.katex-display > .katex {
+  font-size: 1.12em;
+}
+
+/* 题目配图画框：暗色模式下也能看清扫描电路图/受力分析图 */
+.diagram-frame {
+  background-color: var(--figure-bg);
+  border: 1px solid var(--border-color);
+}
+
+.diagram-frame img {
+  filter: var(--figure-filter);
+}
+
+/* 键盘快捷键徽章 */
+.kbd-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.35rem;
+  padding: 0 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  border-radius: 0.35rem;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  box-shadow: inset 0 -1px 0 var(--border-strong);
+}
+
+/* 自定义温和滚动条 */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
