@@ -125,10 +125,32 @@ body {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.35em 0.25em;
+  -webkit-overflow-scrolling: touch;
 }
 
 .katex-display > .katex {
   font-size: 1.12em;
+}
+
+/* 移动端隐藏横向滚动条但保持平滑滑动 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 移动端点击优化与安全区 */
+button,
+select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
 }
 
 /* 题目配图画框：暗色模式下也能看清扫描电路图/受力分析图 */

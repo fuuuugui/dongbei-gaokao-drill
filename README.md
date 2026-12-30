@@ -24,6 +24,12 @@
 - 自动拆分长试卷、复制并传递多模态配图、修复 LLM 输出的 LaTeX JSON 反斜杠转义。
 - 按标准 12 字段（`id, subject, type, province, exam_name, tags, difficulty, stem, options, hint, answer, solution`）校验、去重并原子追加写入 `public/data/math_300.json` 或 `public/data/physics_300.json`。
 
+## 在线访问（手机 / 电脑免安装即开即用）
+
+已配置 GitHub Pages 自动部署，手机浏览器、微信或电脑浏览器直接打开即可刷题（进度与错题本自动保存在当前设备浏览器本地）：
+
+- **在线刷题地址**：https://fuuuugui.github.io/dongbei-gaokao-drill/
+
 ## 快速开始
 
 ### 启动前端项目

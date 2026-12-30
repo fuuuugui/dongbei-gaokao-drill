@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import {
   BookmarkCheck,
   BookmarkPlus,
@@ -82,6 +82,7 @@ export default function QuestionCard({
   onTagClick,
 }) {
   const subject = SUBJECTS[subjectKey];
+  const swipeStartRef = useRef(null);
 
   const hints = useMemo(() => normalizeHints(question.hint), [question.hint]);
   const parsedOptions = useMemo(
@@ -111,17 +112,50 @@ export default function QuestionCard({
         ? { backgroundColor: 'var(--status-mastered-bg)', color: 'var(--status-mastered)' }
         : { backgroundColor: 'var(--status-fuzzy-bg)', color: 'var(--status-fuzzy)' };
 
+  // 手机端左右轻滑切题（自动避开宽公式横向滚动区域）
+  const handleTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    if (e.target instanceof Element && e.target.closest('.katex-display')) {
+      swipeStartRef.current = null;
+      return;
+    }
+    swipeStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+      time: Date.now(),
+    };
+  };
+
+  const handleTouchEnd = (e) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start || e.changedTouches.length !== 1) return;
+
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    const elapsed = Date.now() - start.time;
+
+    if (elapsed < 500 && Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      if (dx < 0) onNext();
+      else onPrev();
+    }
+  };
+
   return (
-    <article className="surface-card rounded-2xl overflow-hidden">
+    <article
+      className="surface-card rounded-2xl overflow-hidden"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       {/* 卡片顶部：元数据与错题本标记 */}
       <div
-        className="px-5 sm:px-7 py-4 border-b flex flex-wrap items-center justify-between gap-3"
+        className="px-4 sm:px-7 py-3.5 sm:py-4 border-b flex flex-wrap items-center justify-between gap-2.5"
         style={{
           borderColor: 'var(--border-color)',
           backgroundColor: 'color-mix(in srgb, var(--bg-subtle) 45%, var(--bg-surface))',
         }}
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <span
             className="text-xs font-bold px-2.5 py-1 rounded-lg"
             style={{
@@ -129,11 +163,11 @@ export default function QuestionCard({
               color: subject.accentVar,
             }}
           >
-            第 {index + 1} / {total} 题
+            {index + 1} / {total}
           </span>
           {question.province && (
             <span
-              className="text-xs font-medium px-2.5 py-1 rounded-lg border"
+              className="text-xs font-medium px-2 sm:px-2.5 py-1 rounded-lg border"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-color)',
@@ -145,7 +179,7 @@ export default function QuestionCard({
           )}
           {question.type && (
             <span
-              className="text-xs font-medium px-2.5 py-1 rounded-lg"
+              className="text-xs font-medium px-2 sm:px-2.5 py-1 rounded-lg"
               style={{
                 backgroundColor: 'var(--bg-subtle)',
                 color: 'var(--text-secondary)',
@@ -155,7 +189,10 @@ export default function QuestionCard({
             </span>
           )}
           {question.difficulty && (
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg" style={difficultyStyle}>
+            <span
+              className="text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-lg"
+              style={difficultyStyle}
+            >
               {question.difficulty}
             </span>
           )}
@@ -169,7 +206,7 @@ export default function QuestionCard({
         <button
           type="button"
           onClick={() => onToggleWrongBook(question.id)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition hover:opacity-90"
+          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border transition hover:opacity-90"
           style={
             inWrongBook
               ? {
@@ -188,19 +225,19 @@ export default function QuestionCard({
           {inWrongBook ? (
             <>
               <BookmarkCheck className="w-3.5 h-3.5" />
-              <span>已在{subject.label}错题本</span>
+              <span>已在错题本</span>
             </>
           ) : (
             <>
               <BookmarkPlus className="w-3.5 h-3.5" />
-              <span>加入错题本</span>
+              <span>收进错题</span>
             </>
           )}
         </button>
       </div>
 
       {/* 手机端试卷来源与考点标签 */}
-      <div className="px-5 sm:px-7 pt-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="px-4 sm:px-7 pt-3.5 flex flex-wrap items-center justify-between gap-2">
         {question.exam_name && (
           <p className="text-xs sm:hidden w-full" style={{ color: 'var(--text-muted)' }}>
             来源：{question.exam_name}
@@ -228,13 +265,16 @@ export default function QuestionCard({
         )}
 
         <span className="text-[11px] font-mono ml-auto" style={{ color: 'var(--text-muted)' }}>
-          ID: {question.id}
+          {question.id}
         </span>
       </div>
 
       {/* 题干正文（KaTeX + 可点击放大配图） */}
-      <div className="px-5 sm:px-7 py-5 sm:py-6">
-        <div className="text-[16px] sm:text-[17px] leading-[1.85]" style={{ color: 'var(--text-primary)' }}>
+      <div className="px-4 sm:px-7 py-4 sm:py-6">
+        <div
+          className="text-[15.5px] sm:text-[17px] leading-[1.85]"
+          style={{ color: 'var(--text-primary)' }}
+        >
           <MathText text={question.stem} onImageClick={onImageClick} />
         </div>
 
@@ -265,22 +305,25 @@ export default function QuestionCard({
 
         {/* 交互式选项区（单选 / 多选题） */}
         {isChoiceQuestion && (
-          <div className="mt-6 space-y-2.5">
-            <div className="flex items-center justify-between text-xs" style={{ color: 'var(--text-muted)' }}>
+          <div className="mt-5 sm:mt-6 space-y-2.5">
+            <div
+              className="flex items-center justify-between text-xs"
+              style={{ color: 'var(--text-muted)' }}
+            >
               <span>
                 {isMultipleChoice
-                  ? '多选题：可点击选择多个选项，展开解析后自动核对'
-                  : '单选题：点击选项即可作答，按 Space 核对解析'}
+                  ? '多选题：可点选多个选项，展开解析后核对'
+                  : '单选题：点击选项作答，展开解析后核对'}
               </span>
               {hasSelection && (
                 <button
                   type="button"
                   onClick={() => onClearSelection(question.id)}
-                  className="inline-flex items-center gap-1 hover:underline"
+                  className="inline-flex items-center gap-1 hover:underline shrink-0 ml-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   <RotateCcw className="w-3 h-3" />
-                  清空已选
+                  清空
                 </button>
               )}
             </div>
@@ -319,7 +362,7 @@ export default function QuestionCard({
                     key={opt.letter}
                     type="button"
                     onClick={() => onToggleOption(question.id, opt.letter, isMultipleChoice)}
-                    className="w-full text-left px-4 py-3.5 rounded-xl border transition-all flex items-start gap-3"
+                    className="w-full text-left px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-xl border transition-all flex items-start gap-3"
                     style={{ borderColor, backgroundColor }}
                   >
                     <span
@@ -328,7 +371,7 @@ export default function QuestionCard({
                     >
                       {opt.letter}
                     </span>
-                    <div className="flex-1 text-[15px] sm:text-base leading-relaxed pt-0.5">
+                    <div className="flex-1 text-[15px] sm:text-base leading-relaxed pt-0.5 min-w-0">
                       <MathText text={opt.body} inline onImageClick={onImageClick} />
                     </div>
                     {isRightOption && (
@@ -350,7 +393,7 @@ export default function QuestionCard({
 
             {showSolution && hasSelection && answerLetters.length > 0 && (
               <div
-                className="mt-3 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between"
+                className="mt-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium"
                 style={{
                   backgroundColor: isUserCorrect
                     ? 'var(--status-mastered-bg)'
@@ -358,39 +401,37 @@ export default function QuestionCard({
                   color: isUserCorrect ? 'var(--status-mastered)' : 'var(--status-fuzzy)',
                 }}
               >
-                <span>
-                  {isUserCorrect
-                    ? '回答完全正确！思路非常清晰，继续保持这份稳健。'
-                    : `你的选择：${selectedOptions.join('')}，参考答案：${answerLetters.join('')} —— 别灰心，看清解析里的关键一步！`}
-                </span>
+                {isUserCorrect
+                  ? '回答完全正确！思路非常清晰，继续保持这份稳健。'
+                  : `你的选择：${selectedOptions.join('')}，参考答案：${answerLetters.join('')} —— 别灰心，看清解析里的关键一步！`}
               </div>
             )}
           </div>
         )}
 
         {/* 渐进式提示 + 完整解析 操作按钮区 */}
-        <div className="mt-7 flex flex-wrap items-center gap-3">
+        <div className="mt-6 sm:mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
           {hints.length > 0 && (
             <button
               type="button"
               onClick={onRevealNextHint}
               disabled={revealedHintCount >= hints.length}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition disabled:opacity-60"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-sm font-medium border transition disabled:opacity-60"
               style={{
                 backgroundColor: 'var(--accent-hint-bg)',
                 borderColor: 'var(--accent-hint-border)',
                 color: 'var(--accent-hint-text)',
               }}
             >
-              <Lightbulb className="w-4 h-4" />
+              <Lightbulb className="w-4 h-4 shrink-0" />
               <span>
                 {revealedHintCount === 0
-                  ? '给我一步思路提示'
+                  ? '思路提示'
                   : revealedHintCount < hints.length
-                    ? `再看下一步提示 (${revealedHintCount}/${hints.length})`
-                    : `已展开全部 ${hints.length} 步提示`}
+                    ? `下一步 (${revealedHintCount}/${hints.length})`
+                    : `已全展开 (${hints.length})`}
               </span>
-              <kbd className="kbd-badge ml-1">H</kbd>
+              <kbd className="kbd-badge hidden sm:inline-flex ml-1">H</kbd>
             </button>
           )}
 
@@ -398,7 +439,7 @@ export default function QuestionCard({
             <button
               type="button"
               onClick={onResetHints}
-              className="text-xs px-2.5 py-1.5 rounded-lg transition hover:opacity-80"
+              className="text-xs px-2.5 py-2 rounded-lg transition hover:opacity-80"
               style={{
                 backgroundColor: 'var(--bg-subtle)',
                 color: 'var(--text-muted)',
@@ -411,7 +452,7 @@ export default function QuestionCard({
           <button
             type="button"
             onClick={onToggleSolution}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition hover:opacity-95"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-sm font-semibold border transition hover:opacity-95"
             style={
               showSolution
                 ? {
@@ -428,17 +469,17 @@ export default function QuestionCard({
           >
             {showSolution ? (
               <>
-                <EyeOff className="w-4 h-4" />
-                <span>收起完整解析</span>
+                <EyeOff className="w-4 h-4 shrink-0" />
+                <span>收起解析</span>
               </>
             ) : (
               <>
-                <Eye className="w-4 h-4" />
-                <span>核对答案与完整解析</span>
+                <Eye className="w-4 h-4 shrink-0" />
+                <span>答案与解析</span>
               </>
             )}
             <kbd
-              className="kbd-badge ml-1"
+              className="kbd-badge hidden sm:inline-flex ml-1"
               style={
                 showSolution
                   ? undefined
@@ -464,17 +505,17 @@ export default function QuestionCard({
               borderColor: 'var(--accent-hint-border)',
             }}
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold"
                 style={{ color: 'var(--accent-hint-text)' }}
               >
                 <Lightbulb className="w-4 h-4" />
-                渐进式思路提示（已解锁 {Math.min(revealedHintCount, hints.length)} / {hints.length} 步）
+                渐进式思路提示（{Math.min(revealedHintCount, hints.length)} / {hints.length}）
               </span>
               {revealedHintCount < hints.length && (
                 <span className="text-xs opacity-80" style={{ color: 'var(--accent-hint-text)' }}>
-                  先顺着这一步想想，卡住再按 H
+                  先顺着想一步，卡住再点下一步
                 </span>
               )}
             </div>
@@ -510,7 +551,7 @@ export default function QuestionCard({
         {/* 完整参考答案与解析面板 */}
         {showSolution && (
           <div
-            className="mt-5 rounded-2xl border p-5 sm:p-6 space-y-4"
+            className="mt-5 rounded-2xl border p-4 sm:p-6 space-y-4"
             style={{
               backgroundColor: 'var(--accent-solution-bg)',
               borderColor: 'var(--accent-solution-border)',
@@ -520,7 +561,10 @@ export default function QuestionCard({
               className="flex flex-wrap items-center gap-2 pb-3 border-b"
               style={{ borderColor: 'var(--accent-solution-border)' }}
             >
-              <Sparkles className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-solution-text)' }} />
+              <Sparkles
+                className="w-4 h-4 shrink-0"
+                style={{ color: 'var(--accent-solution-text)' }}
+              />
               <span className="text-sm font-bold" style={{ color: 'var(--accent-solution-text)' }}>
                 参考答案：
               </span>
@@ -535,31 +579,31 @@ export default function QuestionCard({
               </span>
             </div>
 
-            <div className="text-[15px] sm:text-base leading-[1.85]" style={{ color: 'var(--text-primary)' }}>
+            <div
+              className="text-[15px] sm:text-base leading-[1.85]"
+              style={{ color: 'var(--text-primary)' }}
+            >
               <MathText text={question.solution} onImageClick={onImageClick} />
             </div>
           </div>
         )}
       </div>
 
-      {/* 掌握度自评区 */}
+      {/* 掌握度自评区（手机端 3 列紧凑并排，不占过多纵向空间） */}
       <div
-        className="px-5 sm:px-7 py-4 border-t space-y-3"
+        className="px-4 sm:px-7 py-4 border-t space-y-2.5 sm:space-y-3"
         style={{
           borderColor: 'var(--border-color)',
           backgroundColor: 'color-mix(in srgb, var(--bg-subtle) 35%, var(--bg-surface))',
         }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
           <span className="text-xs sm:text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
-            做完复盘后，诚实给这道题打个标记：
-          </span>
-          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-            标记「不会」将自动收录到{subject.label}本地错题本
+            复盘打标（标「不会」自动进{subject.label}错题本）
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
           {MASTERY_OPTIONS.map((opt) => {
             const active = masteryStatus === opt.key;
             const Icon =
@@ -574,7 +618,7 @@ export default function QuestionCard({
                 key={opt.key}
                 type="button"
                 onClick={() => onMarkMastery(question.id, opt.key)}
-                className="flex items-center justify-between px-4 py-3 rounded-xl border transition-all text-left"
+                className="flex flex-col sm:flex-row items-center sm:justify-between px-2 sm:px-4 py-2.5 sm:py-3 rounded-xl border transition-all text-center sm:text-left gap-1 sm:gap-2"
                 style={
                   active
                     ? {
@@ -590,28 +634,28 @@ export default function QuestionCard({
                       }
                 }
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2.5">
                   <Icon className="w-4 h-4 shrink-0" style={{ color: opt.colorVar }} />
                   <div>
-                    <div className="text-sm font-semibold leading-tight">{opt.label}</div>
+                    <div className="text-xs sm:text-sm font-semibold leading-tight">{opt.label}</div>
                     <div
-                      className="text-[11px] mt-0.5"
+                      className="text-[10px] sm:text-[11px] mt-0.5 hidden sm:block"
                       style={{ color: active ? opt.colorVar : 'var(--text-muted)' }}
                     >
                       {opt.encourage}
                     </div>
                   </div>
                 </div>
-                <kbd className="kbd-badge">{opt.shortcut}</kbd>
+                <kbd className="kbd-badge hidden sm:inline-flex">{opt.shortcut}</kbd>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* 底部单题跳转导航 */}
+      {/* 桌面端卡片底部切题栏（手机端由底部吸底拇指栏接管，避免重复） */}
       <div
-        className="px-5 sm:px-7 py-4 border-t flex items-center justify-between gap-3"
+        className="hidden sm:flex px-7 py-4 border-t items-center justify-between gap-3"
         style={{ borderColor: 'var(--border-color)' }}
       >
         <button
@@ -627,10 +671,10 @@ export default function QuestionCard({
         >
           <ChevronLeft className="w-4 h-4" />
           <span>上一题</span>
-          <kbd className="kbd-badge hidden sm:inline-flex ml-1">←</kbd>
+          <kbd className="kbd-badge ml-1">←</kbd>
         </button>
 
-        <div className="text-center text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
+        <div className="text-center text-sm" style={{ color: 'var(--text-muted)' }}>
           <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
             {index + 1}
           </span>{' '}
@@ -649,7 +693,7 @@ export default function QuestionCard({
           }}
         >
           <span>{index >= total - 1 ? '本组已刷完' : '下一题，稳步前进'}</span>
-          <kbd className="kbd-badge hidden sm:inline-flex ml-1">→</kbd>
+          <kbd className="kbd-badge ml-1">→</kbd>
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>

@@ -15,11 +15,21 @@ function readSavedTheme() {
   return 'warm';
 }
 
+const THEME_META_COLORS = {
+  warm: '#f5f0e4',
+  light: '#f4f6f9',
+  dark: '#131720',
+};
+
 export function useTheme() {
   const [theme, setThemeState] = useState(readSavedTheme);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', THEME_META_COLORS[theme] || THEME_META_COLORS.warm);
+    }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {

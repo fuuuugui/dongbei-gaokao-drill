@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, RefreshCw, Sparkles } from 'lucide-react';
+import {
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Lightbulb,
+  RefreshCw,
+  Sparkles,
+} from 'lucide-react';
 import Header from './components/Header';
 import FilterBar from './components/FilterBar';
 import QuestionCard from './components/QuestionCard';
@@ -379,7 +388,7 @@ export default function App() {
   const subjectConfig = SUBJECTS[activeSubject];
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-x-hidden">
       <Header
         activeSubject={activeSubject}
         onSubjectChange={handleSubjectChange}
@@ -390,7 +399,7 @@ export default function App() {
         onOpenShortcuts={() => setShortcutsOpen(true)}
       />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 pt-4 pb-24 sm:py-7 space-y-4 sm:space-y-5">
         <FilterBar
           subjectKey={activeSubject}
           filters={currentFilters}
@@ -504,11 +513,12 @@ export default function App() {
 
         {/* 底部高三鼓励语 & 快捷键速览 */}
         <footer
-          className="pt-2 pb-6 flex flex-wrap items-center justify-between gap-3 text-xs"
+          className="pt-2 pb-4 sm:pb-6 flex flex-wrap items-center justify-between gap-3 text-xs"
           style={{ color: 'var(--text-muted)' }}
         >
           <p className="italic">「{quote}」</p>
-          <div className="flex flex-wrap items-center gap-3">
+          <p className="sm:hidden">左右轻滑卡片或点底部栏即可切题</p>
+          <div className="hidden sm:flex flex-wrap items-center gap-3">
             <span>
               <kbd className="kbd-badge mr-1">H</kbd>渐进提示
             </span>
@@ -522,6 +532,86 @@ export default function App() {
           </div>
         </footer>
       </main>
+
+      {/* 手机端底部吸底拇指快捷操作栏 */}
+      {activeQuestion && (
+        <nav
+          aria-label="手机端单题快捷操作"
+          className="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md px-3 pt-2 safe-bottom"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--bg-surface) 94%, transparent)',
+            borderColor: 'var(--border-color)',
+          }}
+        >
+          <div className="grid grid-cols-4 gap-2 max-w-md mx-auto">
+            <button
+              type="button"
+              onClick={handlePrev}
+              disabled={currentIndex <= 0}
+              className="flex flex-col items-center justify-center py-2 rounded-xl border text-xs font-medium disabled:opacity-35"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-color)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>上一题</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleRevealNextHint}
+              className="flex flex-col items-center justify-center py-2 rounded-xl border text-xs font-medium"
+              style={{
+                backgroundColor: 'var(--accent-hint-bg)',
+                borderColor: 'var(--accent-hint-border)',
+                color: 'var(--accent-hint-text)',
+              }}
+            >
+              <Lightbulb className="w-4 h-4" />
+              <span>提示</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleSolution}
+              className="flex flex-col items-center justify-center py-2 rounded-xl border text-xs font-semibold"
+              style={
+                showSolution
+                  ? {
+                      backgroundColor: 'var(--bg-subtle)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--text-primary)',
+                    }
+                  : {
+                      backgroundColor: subjectConfig.accentVar,
+                      borderColor: subjectConfig.accentVar,
+                      color: '#FFFFFF',
+                    }
+              }
+            >
+              {showSolution ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              <span>{showSolution ? '收起' : '解析'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleNext}
+              disabled={currentIndex >= filteredQuestions.length - 1}
+              className="flex flex-col items-center justify-center py-2 rounded-xl border text-xs font-semibold disabled:opacity-35"
+              style={{
+                backgroundColor: subjectConfig.accentSoftVar,
+                borderColor: subjectConfig.accentVar,
+                color: subjectConfig.accentVar,
+              }}
+            >
+              <ChevronRight className="w-4 h-4" />
+              <span>下一题</span>
+            </button>
+          </div>
+        </nav>
+      )}
 
       {/* 图片点击放大预览 */}
       <ImageLightbox image={lightboxImage} onClose={() => setLightboxImage(null)} />
@@ -548,12 +638,12 @@ export default function App() {
       {/* 快捷键弹窗 */}
       <ShortcutModal isOpen={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
-      {/* 温和反馈 Toast */}
+      {/* 温和反馈 Toast（手机端自动避开吸底栏） */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-xl border shadow-lg text-xs sm:text-sm font-medium max-w-[90vw] text-center"
+          className="fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-xl border shadow-lg text-xs sm:text-sm font-medium max-w-[90vw] text-center"
           style={{
             backgroundColor: 'var(--bg-elevated)',
             borderColor: subjectConfig.accentVar,

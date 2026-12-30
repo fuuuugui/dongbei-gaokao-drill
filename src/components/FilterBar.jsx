@@ -1,5 +1,5 @@
-import React from 'react';
-import { Filter, ListOrdered, RotateCcw, BookmarkX } from 'lucide-react';
+import React, { useState } from 'react';
+import { Filter, ListOrdered, RotateCcw, BookmarkX, ChevronDown, ChevronUp } from 'lucide-react';
 import { DEFAULT_FILTERS, SUBJECTS, VIEW_MODES } from '../constants/subjects';
 
 export default function FilterBar({
@@ -14,21 +14,23 @@ export default function FilterBar({
   onOpenDrawer,
 }) {
   const subject = SUBJECTS[subjectKey];
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  const hasActiveFilter =
-    filters.mode !== DEFAULT_FILTERS.mode ||
-    filters.province !== DEFAULT_FILTERS.province ||
-    filters.type !== DEFAULT_FILTERS.type ||
-    filters.difficulty !== DEFAULT_FILTERS.difficulty ||
-    filters.tag !== DEFAULT_FILTERS.tag;
+  const activeDropdownCount = [
+    filters.province !== DEFAULT_FILTERS.province,
+    filters.type !== DEFAULT_FILTERS.type,
+    filters.difficulty !== DEFAULT_FILTERS.difficulty,
+    filters.tag !== DEFAULT_FILTERS.tag,
+  ].filter(Boolean).length;
 
+  const hasActiveFilter = filters.mode !== DEFAULT_FILTERS.mode || activeDropdownCount > 0;
   const masteredPct = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
 
   return (
-    <section className="surface-card rounded-2xl p-4 sm:p-5 space-y-4">
-      {/* 上排：科目当前进度与题单跳转入口 */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
+    <section className="surface-card rounded-2xl p-3.5 sm:p-5 space-y-3 sm:space-y-4">
+      {/* 上排：科目进度与题单跳转入口 */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span
               className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold"
@@ -37,37 +39,56 @@ export default function FilterBar({
                 color: subject.accentVar,
               }}
             >
-              {subject.emoji} {subject.label}独立学习空间
+              {subject.emoji} {subject.label}独立空间
             </span>
-            <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            <span className="text-xs hidden sm:inline" style={{ color: 'var(--text-muted)' }}>
               {subject.tagline}
             </span>
           </div>
 
-          <div className="flex items-center gap-4 text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
+          <div
+            className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm"
+            style={{ color: 'var(--text-secondary)' }}
+          >
             <span>
-              已掌握{' '}
-              <strong style={{ color: 'var(--status-mastered)' }}>
-                {stats.mastered}
-              </strong>{' '}
-              / {stats.total} 题（{masteredPct}%）
+              掌握{' '}
+              <strong style={{ color: 'var(--status-mastered)' }}>{stats.mastered}</strong>/{stats.total}
+              <span className="hidden sm:inline">（{masteredPct}%）</span>
             </span>
             <span>
-              模糊{' '}
-              <strong style={{ color: 'var(--status-fuzzy)' }}>{stats.fuzzy}</strong>
+              模糊 <strong style={{ color: 'var(--status-fuzzy)' }}>{stats.fuzzy}</strong>
             </span>
             <span>
-              错题本{' '}
-              <strong style={{ color: 'var(--status-unknown)' }}>{stats.wrongBook}</strong>
+              错题 <strong style={{ color: 'var(--status-unknown)' }}>{stats.wrongBook}</strong>
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* 手机端折叠/展开详细筛选按钮 */}
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((prev) => !prev)}
+            className="sm:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-medium border transition"
+            style={{
+              backgroundColor: activeDropdownCount > 0 ? subject.accentSoftVar : 'var(--bg-subtle)',
+              borderColor: activeDropdownCount > 0 ? subject.accentVar : 'var(--border-color)',
+              color: activeDropdownCount > 0 ? subject.accentVar : 'var(--text-primary)',
+            }}
+          >
+            <Filter className="w-3.5 h-3.5" />
+            <span>筛选{activeDropdownCount > 0 ? `(${activeDropdownCount})` : ''}</span>
+            {mobileFiltersOpen ? (
+              <ChevronUp className="w-3.5 h-3.5" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onOpenDrawer}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition hover:opacity-90"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition hover:opacity-90"
             style={{
               backgroundColor: 'var(--bg-subtle)',
               borderColor: 'var(--border-color)',
@@ -76,8 +97,7 @@ export default function FilterBar({
           >
             <ListOrdered className="w-4 h-4" style={{ color: subject.accentVar }} />
             <span>
-              单题跳转
-              {filteredCount > 0 ? `（${currentIndex + 1}/${filteredCount}）` : ''}
+              题单{filteredCount > 0 ? ` ${currentIndex + 1}/${filteredCount}` : ''}
             </span>
           </button>
         </div>
@@ -98,8 +118,8 @@ export default function FilterBar({
         />
       </div>
 
-      {/* 中排：视图模式（含错题本隔离入口） */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* 中排：视图模式（手机端单行横向滑动，不占过多竖屏高度） */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5">
         {VIEW_MODES.map((m) => {
           const active = filters.mode === m.key;
           const count =
@@ -118,7 +138,7 @@ export default function FilterBar({
               key={m.key}
               type="button"
               onClick={() => onFilterChange('mode', m.key)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border transition"
               style={
                 active
                   ? {
@@ -144,10 +164,14 @@ export default function FilterBar({
         })}
       </div>
 
-      {/* 下排：省份 / 题型 / 难度 / 考点筛选 */}
-      <div className="flex flex-wrap items-center gap-2 pt-1">
+      {/* 下排：省份 / 题型 / 难度 / 考点筛选（手机端可折叠，桌面端常驻） */}
+      <div
+        className={`${
+          mobileFiltersOpen ? 'grid grid-cols-2' : 'hidden'
+        } sm:flex sm:flex-wrap items-center gap-2 pt-1`}
+      >
         <span
-          className="inline-flex items-center gap-1 text-xs mr-1"
+          className="hidden sm:inline-flex items-center gap-1 text-xs mr-1"
           style={{ color: 'var(--text-muted)' }}
         >
           <Filter className="w-3.5 h-3.5" />
@@ -187,7 +211,7 @@ export default function FilterBar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition hover:opacity-85"
+            className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition hover:opacity-85"
             style={{
               backgroundColor: 'var(--bg-subtle)',
               color: 'var(--text-secondary)',
@@ -208,7 +232,7 @@ function SelectPill({ label, value, options, allLabel, onChange }) {
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm border outline-none transition cursor-pointer"
+      className="w-full sm:w-auto px-2.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm border outline-none transition cursor-pointer"
       style={{
         backgroundColor: 'var(--bg-elevated)',
         borderColor: value !== 'all' ? 'var(--border-strong)' : 'var(--border-color)',
